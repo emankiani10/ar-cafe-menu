@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AR Cafe Menu - Markerless</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+  <!-- A-Frame -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe.min.js"></script>
+  <!-- WebXR AR Extras -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+
+  <style>
+    body { margin: 0; overflow: hidden; }
+    #instructions {
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-family: sans-serif;
+      font-size: 18px;
+      z-index: 10;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="instructions">Move your phone to detect surface and tap to place objects</div>
+
+  <a-scene
+    embedded
+    xrweb="optionalFeatures: hit-test;"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    background="color: #000000">
+
+    <!-- Camera -->
+    <a-camera id="camera" position="0 1.6 0" look-controls></a-camera>
+
+    <!-- 3D Models (initially hidden) -->
+    <a-entity id="pizza" gltf-model="url(assets/pizza.glb)" position="-0.35 0 0" scale="0.3 0.3 0.3" visible="false"></a-entity>
+    <a-entity id="donut" gltf-model="url(assets/chocolate_donut.glb)" position="0.35 0 0" scale="0.3 0.3 0.3" visible="false"></a-entity>
+    <a-entity id="coffee" gltf-model="url(assets/coffee.glb)" position="0 0 0.35" scale="0.25 0.25 0.25" visible="false"></a-entity>
+    <a-entity id="burger" gltf-model="url(assets/burger.glb)" position="0 0 -0.35" scale="0.3 0.3 0.3" visible="false"></a-entity>
+
+  </a-scene>
+
+  <script>
+    const scene = document.querySelector('a-scene');
+    let spawned = false;
+
+    // Wait until AR session starts
+    scene.addEventListener('enter-vr', () => {
+      const xrSession = scene.renderer.xr.getSession();
+      if (!xrSession) return;
+
+      // Tap to spawn models
+      xrSession.addEventListener('select', () => {
+        if (!spawned) {
+          document.querySelectorAll('a-entity').forEach(entity => {
+            entity.setAttribute('visible', 'true');
+          });
+          spawned = true;
+          document.getElementById('instructions').style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
